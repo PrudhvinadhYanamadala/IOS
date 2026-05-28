@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BankingSkillsApp Preview</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #18202a;
+      --muted: #697582;
+      --line: #dde4ea;
+      --surface: #f7f9fb;
+      --panel: #ffffff;
+      --blue: #1f67d2;
+      --green: #17885b;
+      --red: #b42318;
+      --shadow: 0 24px 70px rgba(25, 36, 52, .18);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(31, 103, 210, .16), transparent 30%),
+        linear-gradient(145deg, #eef4f7 0%, #f9fbfd 46%, #e8f0ea 100%);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      padding: 28px;
+    }
+
+    .stage {
+      width: min(100%, 1080px);
+      display: grid;
+      grid-template-columns: minmax(280px, 390px) 1fr;
+      gap: 34px;
+      align-items: center;
+    }
+
+    .phone {
+      width: min(100%, 390px);
+      aspect-ratio: 390 / 844;
+      border: 12px solid #111820;
+      border-radius: 46px;
+      background: #ffffff;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .screen {
+      height: 100%;
+      display: none;
+      flex-direction: column;
+      background: var(--panel);
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .notch {
+      width: 112px;
+      height: 28px;
+      background: #111820;
+      border-radius: 0 0 18px 18px;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+    }
+
+    .content {
+      flex: 1;
+      padding: 62px 22px 24px;
+      overflow: auto;
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .spacer {
+      flex: 1;
+    }
+
+    .icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      background: #e8f4ee;
+      color: var(--green);
+      font-size: 29px;
+      font-weight: 800;
+    }
+
+    h1, h2, p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 34px;
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    h2 {
+      font-size: 23px;
+      letter-spacing: 0;
+    }
+
+    p {
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .row, .field, .card, .wallet-card, .transaction {
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid rgba(221, 228, 234, .8);
+    }
+
+    .row {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      font-weight: 700;
+    }
+
+    .row-mark {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: #e9f1ff;
+      color: var(--blue);
+      font-size: 14px;
+    }
+
+    button {
+      min-height: 50px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+      transition: transform .15s ease, filter .15s ease;
+    }
+
+    button:hover {
+      filter: brightness(.96);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    .button-secondary {
+      background: #eef3f8;
+      color: var(--ink);
+    }
+
+    .field {
+      width: 100%;
+      padding: 15px 14px;
+      color: var(--ink);
+      font: inherit;
+      outline: 0;
+    }
+
+    .center {
+      text-align: center;
+      align-items: center;
+    }
+
+    .badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 13px 14px;
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 13px;
+      text-align: left;
+      width: 100%;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      padding: 58px 18px 12px;
+      background: rgba(255, 255, 255, .92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .topbar h2 {
+      font-size: 26px;
+    }
+
+    .icon-button {
+      width: 40px;
+      min-height: 40px;
+      border-radius: 20px;
+      background: #eef3f8;
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+    }
+
+    .list {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow: auto;
+    }
+
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .card, .wallet-card, .transaction {
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 3px;
+    }
+
+    .amount {
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    .positive {
+      color: var(--green);
+    }
+
+    .status {
+      width: 30px;
+      height: 30px;
+      border-radius: 15px;
+      background: #e8f4ee;
+      color: var(--green);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+    }
+
+    .side {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .side h1 {
+      font-size: clamp(32px, 5vw, 58px);
+      max-width: 620px;
+    }
+
+    .side p {
+      max-width: 620px;
+      font-size: 18px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      max-width: 650px;
+    }
+
+    .chip {
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, .7);
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      max-width: 540px;
+    }
+
+    .tabs button {
+      width: auto;
+      min-height: 40px;
+      padding: 0 14px;
+      background: #ffffff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .tabs button.active-tab {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    @media (max-width: 840px) {
+      body {
+        padding: 16px;
+      }
+
+      .stage {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+
+      .side {
+        order: -1;
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section class="phone" aria-label="iPhone app preview">
+      <div class="notch"></div>
+
+      <article class="screen active" id="onboarding">
+        <div class="content stack">
+          <div class="spacer"></div>
+          <div class="icon">S</div>
+          <div class="stack">
+            <h1>Secure mobile banking</h1>
+            <p>Review accounts, manage wallet cards, and keep sessions protected with secure storage.</p>
+          </div>
+          <div class="stack">
+            <div class="row"><span class="row-mark">K</span><span>Token-based sign in</span></div>
+            <div class="row"><span class="row-mark">W</span><span>Wallet-ready card controls</span></div>
+            <div class="row"><span class="row-mark">N</span><span>Push notification opt-in</span></div>
+          </div>
+          <div class="spacer"></div>
+          <button data-screen="login">Continue</button>
+        </div>
+      </article>
+
+      <article class="screen" id="login">
+        <div class="content stack center">
+          <div class="spacer"></div>
+          <div class="icon" style="background:#e9f1ff;color:var(--blue)">B</div>
+          <h1>Banking Skills</h1>
+          <div class="stack" style="width:100%">
+            <input class="field" value="demo" aria-label="Username">
+            <input class="field" value="Password123" type="password" aria-label="Password">
+            <button data-screen="dashboard">Sign In</button>
+            <div class="badge"><span class="status">✓</span><span>Secure audit ready for demo. Keychain token storage is represented in the native app.</span></div>
+          </div>
+          <div class="spacer"></div>
+        </div>
+      </article>
+
+      <article class="screen" id="dashboard">
+        <div class="topbar">
+          <h2>Dashboard</h2>
+          <button class="icon-button" data-screen="login" aria-label="Sign out">↩</button>
+        </div>
+        <div class="list">
+          <div class="section">
+            <div class="card" style="align-items:flex-start">
+              <div>
+                <h2>Welcome, Prudhvi</h2>
+                <div class="small">prudhvi@example.com</div>
+              </div>
+              <span class="status">✓</span>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">Accounts</div>
+            <div class="card">
+              <div><strong>Secure Checking</strong><div class="small">•••• 0842</div></div>
+              <div class="amount">$4,287.26</div>
+            </div>
+            <div class="card">
+              <div><strong>Emergency Savings</strong><div class="small">•••• 5110</div></div>
+              <div class="amount">$18,540.90</div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">Mobile Wallet</div>
+            <div class="wallet-card">
+              <div><strong>Everyday Debit</strong><div class="small">Visa •••• 0842</div></div>
+              <span class="status">✓</span>
+            </div>
+            <div class="wallet-card">
+              <div><strong>Travel Credit</strong><div class="small">Mastercard •••• 7719</div></div>
+              <span class="status" style="background:#e9f1ff;color:var(--blue)">+</span>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-title">Recent Activity</div>
+            <div class="transaction">
+              <div><strong>Direct Deposit</strong><div class="small">Posted</div></div>
+              <div class="amount positive">$2,450.00</div>
+            </div>
+            <div class="transaction">
+              <div><strong>Mobile Wallet Tap</strong><div class="small">Pending</div></div>
+              <div class="amount">-$18.72</div>
+            </div>
+            <div class="transaction">
+              <div><strong>Utility Payment</strong><div class="small">Posted</div></div>
+              <div class="amount">-$96.18</div>
+            </div>
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <section class="side">
+      <h1>BankingSkillsApp browser preview</h1>
+      <p>A quick visual preview of the native iOS app scaffold, showing the same onboarding, auth, secure banking dashboard, mobile wallet, and account activity flow.</p>
+      <div class="tabs" aria-label="Preview screens">
+        <button class="active-tab" data-screen="onboarding">Onboarding</button>
+        <button data-screen="login">Login</button>
+        <button data-screen="dashboard">Dashboard</button>
+      </div>
+      <div class="chips">
+        <span class="chip">Swift</span>
+        <span class="chip">SwiftUI</span>
+        <span class="chip">UIKit</span>
+        <span class="chip">Objective-C</span>
+        <span class="chip">Combine</span>
+        <span class="chip">REST APIs</span>
+        <span class="chip">Keychain</span>
+        <span class="chip">Push Notifications</span>
+        <span class="chip">CI/CD</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const screens = [...document.querySelectorAll(".screen")];
+    const controls = [...document.querySelectorAll("[data-screen]")];
+
+    function showScreen(id) {
+      screens.forEach(screen => screen.classList.toggle("active", screen.id === id));
+      controls.forEach(control => control.classList.toggle("active-tab", control.dataset.screen === id && control.closest(".tabs")));
+    }
+
+    controls.forEach(control => {
+      control.addEventListener("click", () => showScreen(control.dataset.screen));
+    });
+
+    const initialScreen = new URLSearchParams(window.location.search).get("screen");
+    if (initialScreen && document.getElementById(initialScreen)) {
+      showScreen(initialScreen);
+    }
+  </script>
+</body>
+</html>
